@@ -15,6 +15,7 @@ export function ROTWarmupStage({
   onUpdateMouseSim,
   onComplete,
 }) {
+  const stageAreaRef = useRef(null);
   const canvasRef = useRef(null);
   const [qIndex, setQIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
@@ -51,6 +52,25 @@ export function ROTWarmupStage({
       speak('熱身完成！請點擊或舉手觸碰「準備進入菜市場」，開始今天的買菜任務！');
     }
   }, [isFinished]);
+
+  useEffect(() => {
+    const area = stageAreaRef.current;
+    const canvas = canvasRef.current;
+    if (!area || !canvas) return;
+
+    const syncSize = () => {
+      const rect = area.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+    };
+
+    syncSize();
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(area);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     let rafId = null;
@@ -146,9 +166,10 @@ export function ROTWarmupStage({
     };
   }, [questions, videoRef, poseDataRef]);
 
-  const handlePointerMove = (e) => {
+  const handlePointerInput = (e) => {
     if (!mouseSim) return;
-    const rect = e.currentTarget.getBoundingClientRect();
+    const target = stageAreaRef.current || e.currentTarget;
+    const rect = target.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     onUpdateMouseSim(x, y);
@@ -157,7 +178,11 @@ export function ROTWarmupStage({
   const currentQ = questions[qIndex];
 
   return (
-    <div className="stage-wrapper" onPointerMove={handlePointerMove}>
+    <div
+      className="stage-wrapper"
+      onPointerMove={handlePointerInput}
+      onPointerDown={handlePointerInput}
+    >
       {/* 頂部題目提示列 */}
       <div className="stage-header-bar">
         <div className="stage-badge">☀️ 階段一：現時導向熱身（第 {Math.min(qIndex + 1, questions.length)} / {questions.length} 題）</div>
@@ -167,7 +192,7 @@ export function ROTWarmupStage({
       </div>
 
       {/* 中央互動區 */}
-      <div className="canvas-stage-area">
+      <div ref={stageAreaRef} className="canvas-stage-area">
         <canvas ref={canvasRef} width={1280} height={720} className="pose-canvas" />
 
         {cameraStatus === 'loading' && !mouseSim && (

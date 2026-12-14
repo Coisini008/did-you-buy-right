@@ -368,12 +368,12 @@ body,
   border: 4px solid var(--text-brown);
   background: #2C1E16;
   box-shadow: var(--shadow-soft);
+  touch-action: none;
 }
 
 .pose-canvas {
   width: 100%;
   height: 100%;
-  object-fit: cover;
   display: block;
 }
 
@@ -943,7 +943,260 @@ body,
     flex-direction: column;
     align-items: flex-start;
   }
+  .stage-question-text {
+    text-align: left;
+  }
   .canvas-stage-area {
-    min-height: 420px;
+    height: clamp(360px, 56dvh, 540px);
+    min-height: 360px;
+  }
+}
+
+/* ================= 手機直向 RWD (<= 640px) ================= */
+@media (max-width: 640px) {
+  .global-utility-bar {
+    height: auto;
+    min-height: 48px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brand-mini {
+    font-size: 15px;
+  }
+  .btn-util {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  .main-viewport {
+    padding: 10px 12px 18px;
+  }
+
+  /* 首頁 */
+  .home-screen {
+    gap: 12px;
+  }
+  .btn-info {
+    font-size: 16px;
+    padding: 8px 14px;
+    border-width: 2px;
+  }
+  .hero-badge {
+    font-size: 14px;
+    padding: 5px 12px;
+  }
+  .game-title {
+    font-size: clamp(32px, 8.5vw, 42px);
+  }
+  .game-subtitle {
+    font-size: 17px;
+  }
+  .difficulty-grid {
+    gap: 12px;
+  }
+  .difficulty-card {
+    padding: 16px;
+    border-radius: 20px;
+    border-width: 3px;
+  }
+  .diff-label {
+    font-size: 26px;
+  }
+  .diff-sub {
+    font-size: 15px;
+    padding: 4px 10px;
+  }
+  .diff-desc {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .diff-cta {
+    font-size: 19px;
+  }
+  .home-footer {
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* 舞台頁 (熱身 & 菜市場) */
+  .stage-header-bar,
+  .market-top-bar {
+    padding: 10px 12px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+  .stage-badge {
+    font-size: 15px;
+    padding: 5px 12px;
+  }
+  .stage-question-text {
+    font-size: 21px;
+  }
+  .stall-name-tag {
+    font-size: 17px;
+    padding: 5px 12px;
+  }
+  .task-items-inline {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .task-item-chip {
+    font-size: 20px;
+    padding: 4px 10px;
+  }
+  .market-status-right {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .easy-counter-pill,
+  .progress-pill,
+  .timer-pill {
+    font-size: 15px;
+    padding: 5px 10px;
+  }
+
+  .canvas-stage-area {
+    height: clamp(350px, 54dvh, 480px);
+    min-height: 350px;
+    border-radius: 18px;
+    border-width: 3px;
+  }
+  .rot-option-box {
+    width: 39%;
+    top: 18%;
+    height: 62%;
+    padding: 10px 8px;
+    border-width: 4px;
+    border-radius: 18px;
+  }
+  .rot-side-hint {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+  .rot-option-label {
+    font-size: clamp(24px, 6.5vw, 32px);
+  }
+  .rot-hold-text {
+    font-size: 15px;
+  }
+  .checkout-banner {
+    width: 92%;
+    padding: 8px 12px;
+    border-width: 3px;
+  }
+  .checkout-banner-text {
+    font-size: 16px;
+  }
+  .floating-basket-badge {
+    bottom: 10px;
+    right: 10px;
+    font-size: 18px;
+    padding: 6px 12px;
+    border-width: 3px;
+  }
+  .feedback-banner {
+    font-size: 19px;
+    padding: 10px 16px;
+    bottom: 14px;
+  }
+  .transition-card,
+  .task-intro-card {
+    padding: 20px 18px;
+    border-radius: 22px;
+  }
+  .transition-card h2 {
+    font-size: 26px;
+  }
+  .transition-card p {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .intro-stall-badge {
+    font-size: 18px;
+    padding: 6px 16px;
+  }
+  .intro-action-title {
+    font-size: 24px;
+  }
+  .intro-target-row {
+    font-size: 24px;
+  }
+  .intro-emoji {
+    font-size: 32px;
+  }
+  .intro-guide {
+    font-size: 17px;
+  }
+  .btn-enter-market,
+  .btn-primary-large {
+    font-size: 20px;
+    padding: 12px 22px;
+  }
+  .stage-footer-hint {
+    font-size: 15px;
+    padding: 8px 10px;
+  }
+
+  /* 結算畫面 */
+  .summary-card {
+    padding: 16px 14px;
+    border-radius: 22px;
+    border-width: 3px;
+  }
+  .summary-trophy {
+    font-size: 40px;
+  }
+  .summary-title {
+    font-size: 28px;
+  }
+  .summary-subtitle {
+    font-size: 16px;
+  }
+  .summary-panel {
+    padding: 14px;
+  }
+  .summary-panel h2 {
+    font-size: 21px;
+  }
+  .loot-emoji {
+    font-size: 28px;
+  }
+  .loot-text {
+    font-size: 17px;
+  }
+  .hand-stat {
+    font-size: 17px;
+  }
+  .hand-stat.left strong,
+  .hand-stat.right strong {
+    font-size: 24px;
+  }
+  .btn-continue-round,
+  .btn-back-home {
+    font-size: 20px;
+    padding: 14px 16px;
+  }
+
+  /* 說明彈窗 */
+  .modal-header {
+    padding: 14px 16px;
+  }
+  .modal-title {
+    font-size: 19px;
+  }
+  .btn-close-modal {
+    font-size: 15px;
+    padding: 6px 12px;
+  }
+  .modal-body {
+    padding: 14px 16px;
+  }
+  .info-section h3 {
+    font-size: 18px;
+  }
+  .info-section p,
+  .info-section li {
+    font-size: 16px;
   }
 }

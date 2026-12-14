@@ -95,9 +95,9 @@ export default function App() {
           <button
             className={`btn-util sim-toggle ${mouseSim ? 'active' : ''}`}
             onClick={() => setMouseSim((v) => !v)}
-            title="無鏡頭或權限受限時，可用滑鼠游標模擬手部與身體移動"
+            title="無鏡頭或權限受限時，可用滑鼠或手指觸控模擬手部與身體移動"
           >
-            🖱️ 滑鼠模擬測試：{mouseSim ? '開' : '關'}
+            🖱️ 模擬測試：{mouseSim ? '開' : '關'}
           </button>
         </div>
       </header>

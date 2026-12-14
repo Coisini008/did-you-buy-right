@@ -19,6 +19,7 @@ export function MarketStallStage({
   onRecordTouch,
   onAllComplete,
 }) {
+  const stageAreaRef = useRef(null);
   const canvasRef = useRef(null);
   const [stallIdx, setStallIdx] = useState(0);
   const [phase, setPhase] = useState('intro'); // 'intro' | 'playing' | 'stall_clear'
@@ -91,6 +92,25 @@ export function MarketStallStage({
 
     return () => clearTimeout(timer);
   }, [stallIdx, tasks]);
+
+  useEffect(() => {
+    const area = stageAreaRef.current;
+    const canvas = canvasRef.current;
+    if (!area || !canvas) return;
+
+    const syncSize = () => {
+      const rect = area.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+    };
+
+    syncSize();
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(area);
+    return () => ro.disconnect();
+  }, []);
 
   // 60fps 遊戲主迴圈
   useEffect(() => {
@@ -217,25 +237,27 @@ export function MarketStallStage({
 
     const drawGameObjects = (ctx, w, h, stall, st) => {
       if (st.phase !== 'playing') return;
+      const uiScale = Math.min(1, Math.max(0.6, Math.min(w, h) / 620));
 
       // 第一攤：水果攤
       if (stall.stallId === 'fruit') {
         st.fruits.forEach((f) => {
           const fx = f.x * w;
           const fy = f.y * h;
+          const r = Math.round(54 * uiScale);
           ctx.save();
           ctx.beginPath();
-          ctx.arc(fx, fy, 54, 0, Math.PI * 2);
+          ctx.arc(fx, fy, r, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255, 253, 247, 0.92)';
           ctx.fill();
-          ctx.lineWidth = 5;
+          ctx.lineWidth = Math.max(3, 5 * uiScale);
           ctx.strokeStyle = '#E86F2C';
           ctx.stroke();
 
-          ctx.font = '62px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.font = `${Math.round(62 * uiScale)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(f.item.emoji, fx, fy + 4);
+          ctx.fillText(f.item.emoji, fx, fy + 3);
           ctx.restore();
         });
       }
@@ -245,30 +267,31 @@ export function MarketStallStage({
         const target = stall.targets[0];
         const cx = w * 0.5;
         const cy = h * 0.52;
+        const r = Math.round(86 * uiScale);
 
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fillStyle =
           st.hugState === 'opened'
             ? 'rgba(46, 125, 50, 0.22)'
             : 'rgba(255, 253, 247, 0.9)';
         ctx.fill();
-        ctx.lineWidth = 6;
+        ctx.lineWidth = Math.max(4, 6 * uiScale);
         ctx.strokeStyle = st.hugState === 'opened' ? '#2E7D32' : '#E86F2C';
         ctx.stroke();
 
-        ctx.font = '88px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.font = `${Math.round(88 * uiScale)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(target.emoji, cx, cy - 6);
+        ctx.fillText(target.emoji, cx, cy - 6 * uiScale);
 
-        ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+        ctx.font = `bold ${Math.round(24 * uiScale)}px "Noto Sans TC", sans-serif`;
         ctx.fillStyle = '#2C1E16';
         ctx.fillText(
           st.hugState === 'opened' ? '合攏雙手抱進籃！' : '雙手先向外張開',
           cx,
-          cy + 62
+          cy + 62 * uiScale
         );
         ctx.restore();
       }
@@ -279,42 +302,45 @@ export function MarketStallStage({
         st.fallingItems.forEach((fi) => {
           const ix = fi.x * w;
           const iy = fi.y * h;
+          const r = Math.round(42 * uiScale);
           ctx.save();
           ctx.beginPath();
-          ctx.arc(ix, iy, 42, 0, Math.PI * 2);
+          ctx.arc(ix, iy, r, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255, 253, 247, 0.92)';
           ctx.fill();
-          ctx.lineWidth = 4;
+          ctx.lineWidth = Math.max(3, 4 * uiScale);
           ctx.strokeStyle = '#E86F2C';
           ctx.stroke();
 
-          ctx.font = '50px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.font = `${Math.round(50 * uiScale)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(fi.item.emoji, ix, iy + 3);
+          ctx.fillText(fi.item.emoji, ix, iy + 2);
           ctx.restore();
         });
 
         // 底部菜籃
         const bx = st.basketX * w;
         const by = h * 0.84;
+        const bw = Math.round(176 * uiScale);
+        const bh = Math.round(80 * uiScale);
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(bx - 88, by - 40, 176, 80, 22);
+        ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, Math.round(22 * uiScale));
         ctx.fillStyle = '#E86F2C';
         ctx.fill();
-        ctx.lineWidth = 5;
+        ctx.lineWidth = Math.max(3, 5 * uiScale);
         ctx.strokeStyle = '#FFFDF7';
         ctx.stroke();
 
-        ctx.font = '48px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.font = `${Math.round(48 * uiScale)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🧺', bx - 36, by + 2);
+        ctx.fillText('🧺', bx - 36 * uiScale, by + 2);
 
-        ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
+        ctx.font = `bold ${Math.round(26 * uiScale)}px "Noto Sans TC", sans-serif`;
         ctx.fillStyle = '#FFFDF7';
-        ctx.fillText('接菜籃', bx + 28, by + 2);
+        ctx.fillText('接菜籃', bx + 28 * uiScale, by + 2);
         ctx.restore();
       }
     };
@@ -494,9 +520,10 @@ export function MarketStallStage({
     };
   }, [difficulty, isMemoryMode, tasks, videoRef, poseDataRef, onRecordTouch, onAllComplete]);
 
-  const handlePointerMove = (e) => {
+  const handlePointerInput = (e) => {
     if (!mouseSim) return;
-    const rect = e.currentTarget.getBoundingClientRect();
+    const target = stageAreaRef.current || e.currentTarget;
+    const rect = target.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     onUpdateMouseSim(x, y);
@@ -509,7 +536,11 @@ export function MarketStallStage({
   };
 
   return (
-    <div className="stage-wrapper" onPointerMove={handlePointerMove}>
+    <div
+      className="stage-wrapper"
+      onPointerMove={handlePointerInput}
+      onPointerDown={handlePointerInput}
+    >
       {/* 頂部資訊列：攤位、任務字卡、右上角進度與累計時間 */}
       <div className="market-top-bar">
         <div className="task-card-pill">
@@ -535,7 +566,7 @@ export function MarketStallStage({
       </div>
 
       {/* 中央互動舞台 */}
-      <div className="canvas-stage-area">
+      <div ref={stageAreaRef} className="canvas-stage-area">
         <canvas ref={canvasRef} width={1280} height={720} className="pose-canvas" />
 
         {cameraStatus === 'error' && !mouseSim && (

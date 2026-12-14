@@ -20,11 +20,19 @@ export function drawCameraAndPose(ctx, width, height, videoEl, poseData) {
     ctx.lineTo(width / 2, height);
     ctx.stroke();
   } else if (videoEl && videoEl.readyState >= 2) {
-    // 水平翻轉（鏡像模式）繪製攝影機畫面
+    // 水平翻轉（鏡像模式）並以等比例填滿 (cover) 繪製攝影機畫面，支援直向手機與橫向桌機
+    const vw = videoEl.videoWidth || 1280;
+    const vh = videoEl.videoHeight || 720;
+    const scale = Math.max(width / vw, height / vh);
+    const drawW = vw * scale;
+    const drawH = vh * scale;
+    const offsetX = (width - drawW) / 2;
+    const offsetY = (height - drawH) / 2;
+
     ctx.save();
     ctx.translate(width, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(videoEl, 0, 0, width, height);
+    ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
     ctx.restore();
 
     // 輕微柔化遮罩，讓前景字卡更清楚
