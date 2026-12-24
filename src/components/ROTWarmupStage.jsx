@@ -13,6 +13,7 @@ export function ROTWarmupStage({
   mouseSim,
   onEnableMouseSim,
   onUpdateMouseSim,
+  paused = false,
   onComplete,
 }) {
   const stageAreaRef = useRef(null);
@@ -31,7 +32,12 @@ export function ROTWarmupStage({
     leftHoldMs: 0,
     rightHoldMs: 0,
     lastFrameTime: performance.now(),
+    paused: false,
   });
+
+  useEffect(() => {
+    stateRef.current.paused = paused;
+  }, [paused]);
 
   useEffect(() => {
     stateRef.current.qIndex = qIndex;
@@ -88,7 +94,7 @@ export function ROTWarmupStage({
       const pose = poseDataRef.current;
       const st = stateRef.current;
 
-      if (!st.isFinished && !st.locked && pose?.detected) {
+      if (!st.paused && !st.isFinished && !st.locked && pose?.detected) {
         // 判定區：左框 (x: 0.03~0.33, y: 0.25~0.78)，右框 (x: 0.67~0.97, y: 0.25~0.78)
         const inLeftBox = (pt) => pt && pt.x >= 0.02 && pt.x <= 0.34 && pt.y >= 0.22 && pt.y <= 0.82;
         const inRightBox = (pt) => pt && pt.x >= 0.66 && pt.x <= 0.98 && pt.y >= 0.22 && pt.y <= 0.82;

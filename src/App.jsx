@@ -15,6 +15,8 @@ export default function App() {
   const [mouseSim, setMouseSim] = useState(false);
   const [muted, setMuted] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [endConfirmOpen, setEndConfirmOpen] = useState(false);
 
   const [rotQuestions, setRotQuestions] = useState(() => generateROTQuestions());
   const [marketTasks, setMarketTasks] = useState(() => generateMarketTasks('easy'));
@@ -32,14 +34,16 @@ export default function App() {
     updateMouseSimPos,
   } = usePoseTracker({ active: isPoseActive, mouseSim });
 
-  // 累計遊戲時間（熱身 + 3 攤買菜）
+  const isGamePaused = paused || endConfirmOpen;
+
+  // 累計遊戲時間（熱身 + 3 攤買菜，暫停時不計時）
   useEffect(() => {
-    if (!isPoseActive) return;
+    if (!isPoseActive || isGamePaused) return;
     const id = setInterval(() => {
       setElapsedSec((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(id);
-  }, [isPoseActive]);
+  }, [isPoseActive, isGamePaused]);
 
   const startRound = useCallback((chosenDiff) => {
     setDifficulty(chosenDiff);
@@ -48,6 +52,8 @@ export default function App() {
     setElapsedSec(0);
     setTouchStats({ left: 0, right: 0 });
     setRoundKey((k) => k + 1);
+    setPaused(false);
+    setEndConfirmOpen(false);
     setScreen('rot');
   }, []);
 
@@ -57,7 +63,22 @@ export default function App() {
 
   const handleBackHome = useCallback(() => {
     stopSpeak();
+    setPaused(false);
+    setEndConfirmOpen(false);
     setScreen('home');
+  }, []);
+
+  const handleTogglePause = useCallback(() => {
+    setPaused((prev) => {
+      const next = !prev;
+      if (next) stopSpeak();
+      return next;
+    });
+  }, []);
+
+  const handleRequestEndGame = useCallback(() => {
+    stopSpeak();
+    setEndConfirmOpen(true);
   }, []);
 
   const handleOpenTutorial = useCallback(() => {
@@ -104,6 +125,24 @@ export default function App() {
         </div>
 
         <div className="utility-right">
+          {isPoseActive && (
+            <>
+              <button
+                className={`btn-util pause-toggle ${paused ? 'active' : ''}`}
+                onClick={handleTogglePause}
+                title="暫停或繼續目前遊戲"
+              >
+                {paused ? '▶️ 繼續遊戲' : '⏸️ 暫停遊戲'}
+              </button>
+              <button
+                className="btn-util btn-end-game"
+                onClick={handleRequestEndGame}
+                title="結束目前遊戲並返回首頁"
+              >
+                ⏹️ 結束遊戲
+              </button>
+            </>
+          )}
           {screen !== 'tutorial' && (
             <button className="btn-util" onClick={handleOpenTutorial} title="學習如何用滑鼠操作遊戲">
               🎓 滑鼠教學
@@ -150,6 +189,7 @@ export default function App() {
             mouseSim={mouseSim}
             onEnableMouseSim={() => setMouseSim(true)}
             onUpdateMouseSim={updateMouseSimPos}
+            paused={isGamePaused}
             onComplete={() => setScreen('market')}
           />
         )}
@@ -168,6 +208,7 @@ export default function App() {
             onEnableMouseSim={() => setMouseSim(true)}
             onUpdateMouseSim={updateMouseSimPos}
             onRecordTouch={handleRecordTouch}
+            paused={isGamePaused}
             onAllComplete={() => setScreen('summary')}
           />
         )}
@@ -183,6 +224,47 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* 遊戲暫停遮罩 */}
+      {isPoseActive && paused && !endConfirmOpen && (
+        <div className="modal-backdrop pause-backdrop" role="dialog" aria-modal="true">
+          <div className="pause-card">
+            <div className="pause-icon">⏸️</div>
+            <h2>遊戲暫停中</h2>
+            <p>休息一下，準備好了再繼續買菜喔！</p>
+            <div className="pause-actions">
+              <button className="btn-primary-large" onClick={() => setPaused(false)}>
+                ▶️ 繼續遊戲
+              </button>
+              <button className="btn-danger-large" onClick={handleRequestEndGame}>
+                ⏹️ 結束遊戲
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 結束遊戲確認視窗 */}
+      {endConfirmOpen && (
+        <div className="modal-backdrop pause-backdrop" role="dialog" aria-modal="true">
+          <div className="pause-card">
+            <div className="pause-icon">⏹️</div>
+            <h2>確定要結束遊戲嗎？</h2>
+            <p>結束後將直接關閉目前關卡並回到首頁。</p>
+            <div className="pause-actions">
+              <button
+                className="btn-secondary-large"
+                onClick={() => setEndConfirmOpen(false)}
+              >
+                ↩️ 繼續遊玩
+              </button>
+              <button className="btn-danger-large" onClick={handleBackHome}>
+                ⏹️ 確定結束
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <DesignInfoModal open={infoOpen} onClose={() => setInfoOpen(false)} />
     </div>

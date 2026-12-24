@@ -17,6 +17,7 @@ export function MarketStallStage({
   onEnableMouseSim,
   onUpdateMouseSim,
   onRecordTouch,
+  paused = false,
   onAllComplete,
 }) {
   const stageAreaRef = useRef(null);
@@ -53,7 +54,12 @@ export function MarketStallStage({
     checkoutHoldMs: 0,
     locked: false,
     lastTime: performance.now(),
+    paused: false,
   });
+
+  useEffect(() => {
+    simRef.current.paused = paused;
+  }, [paused]);
 
   // 切換攤位時重置狀態並語音播報任務
   useEffect(() => {
@@ -239,25 +245,26 @@ export function MarketStallStage({
       if (st.phase !== 'playing') return;
       const uiScale = Math.min(1, Math.max(0.6, Math.min(w, h) / 620));
 
-      // 第一攤：水果攤
+      // 第一攤：水果攤（簡單版放大水果圖示，方便長輩辨識與觸碰）
       if (stall.stallId === 'fruit') {
+        const isEasy = difficulty === 'easy';
         st.fruits.forEach((f) => {
           const fx = f.x * w;
           const fy = f.y * h;
-          const r = Math.round(54 * uiScale);
+          const r = Math.round((isEasy ? 78 : 54) * uiScale);
           ctx.save();
           ctx.beginPath();
           ctx.arc(fx, fy, r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 253, 247, 0.92)';
+          ctx.fillStyle = 'rgba(255, 253, 247, 0.94)';
           ctx.fill();
-          ctx.lineWidth = Math.max(3, 5 * uiScale);
+          ctx.lineWidth = Math.max(4, (isEasy ? 6 : 5) * uiScale);
           ctx.strokeStyle = '#E86F2C';
           ctx.stroke();
 
-          ctx.font = `${Math.round(62 * uiScale)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          ctx.font = `${Math.round((isEasy ? 94 : 62) * uiScale)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(f.item.emoji, fx, fy + 3);
+          ctx.fillText(f.item.emoji, fx, fy + 4);
           ctx.restore();
         });
       }
@@ -363,7 +370,7 @@ export function MarketStallStage({
         }
       }
 
-      if (stall && st.phase === 'playing' && !st.locked && pose?.detected) {
+      if (!st.paused && stall && st.phase === 'playing' && !st.locked && pose?.detected) {
         // 1. 檢查中等版 / 困難版「舉雙手結帳」
         if (isMemoryMode) {
           const leftShoulderY = pose.leftShoulder?.y ?? 0.45;
@@ -404,7 +411,7 @@ export function MarketStallStage({
             for (let i = 0; i < st.fruits.length; i++) {
               const f = st.fruits[i];
               const dist = Math.hypot(pt.x - f.x, pt.y - f.y);
-              if (dist < 0.11) {
+              if (dist < (difficulty === 'easy' ? 0.14 : 0.11)) {
                 st.fruits.splice(i, 1);
                 st.counts[f.item.id] = (st.counts[f.item.id] || 0) + 1;
                 playTone('collect');

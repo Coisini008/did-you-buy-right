@@ -1685,3 +1685,80 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ================= 遊戲暫停與結束按鈕／彈窗 ================= */
+.btn-util.pause-toggle.active {
+  background: #F59E0B;
+  color: #FFFFFF;
+  border-color: #D97706;
+}
+
+.btn-util.btn-end-game {
+  border-color: #E57373;
+  color: #C62828;
+  background: #FFF5F5;
+}
+
+.btn-util.btn-end-game:hover {
+  background: #D32F2F;
+  color: #FFFFFF;
+  border-color: #D32F2F;
+}
+
+.pause-backdrop {
+  z-index: 60;
+}
+
+.pause-card {
+  background: var(--bg-cream);
+  border: 5px solid var(--primary-orange);
+  border-radius: 28px;
+  padding: 32px 36px;
+  max-width: 540px;
+  width: 92%;
+  text-align: center;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+}
+
+.pause-icon {
+  font-size: 56px;
+  margin-bottom: 8px;
+}
+
+.pause-card h2 {
+  margin: 0 0 10px 0;
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--text-brown);
+}
+
+.pause-card p {
+  margin: 0 0 24px 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: #5A4334;
+}
+
+.pause-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-danger-large {
+  background: #D32F2F;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 18px;
+  padding: 14px 30px;
+  font-size: 24px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(211, 47, 47, 0.3);
+}
+
+.btn-danger-large:hover {
+  filter: brightness(1.08);
+}
