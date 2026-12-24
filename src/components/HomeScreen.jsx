@@ -1,12 +1,15 @@
 import React from 'react';
 import { DIFFICULTY_CONFIG } from '../utils/gameData';
 
-export function HomeScreen({ onSelectDifficulty, onOpenInfo }) {
+export function HomeScreen({ onSelectDifficulty, onOpenInfo, onOpenTutorial }) {
   const levels = [DIFFICULTY_CONFIG.easy, DIFFICULTY_CONFIG.medium, DIFFICULTY_CONFIG.hard];
 
   return (
     <div className="home-screen">
       <div className="home-top-actions">
+        <button className="btn-info btn-tutorial-entry" onClick={onOpenTutorial}>
+          🖱️ 滑鼠教學與練習模式
+        </button>
         <button className="btn-info" onClick={onOpenInfo}>
           📖 設計理念與安全說明
         </button>
