@@ -104,7 +104,6 @@ export default function App() {
               🏠 回首頁
             </button>
           )}
-          <span className="brand-mini">《你買對了嗎？》</span>
         </div>
 
         <div className="utility-right">
