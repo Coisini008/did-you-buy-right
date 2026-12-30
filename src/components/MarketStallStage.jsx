@@ -13,9 +13,6 @@ export function MarketStallStage({
   poseDataRef,
   cameraStatus,
   cameraErrorMsg,
-  mouseSim,
-  onEnableMouseSim,
-  onUpdateMouseSim,
   onRecordTouch,
   paused = false,
   onAllComplete,
@@ -29,7 +26,6 @@ export function MarketStallStage({
   const [checkoutProgress, setCheckoutProgress] = useState(0);
   const [basketAnimKey, setBasketAnimKey] = useState(0);
   const [easyCountDisplay, setEasyCountDisplay] = useState(0);
-  const [hugStepHint, setHugStepHint] = useState('open'); // 'open' | 'close'
 
   const currentStall = tasks[stallIdx];
   const isMemoryMode = difficulty === 'medium' || difficulty === 'hard';
@@ -84,7 +80,6 @@ export function MarketStallStage({
     setPhase('intro');
     setCheckoutProgress(0);
     setEasyCountDisplay(0);
-    setHugStepHint('open');
     setFeedback('');
 
     const taskSpeech = formatTargetsText(stall.targets);
@@ -377,9 +372,8 @@ export function MarketStallStage({
           const rightShoulderY = pose.rightShoulder?.y ?? 0.45;
           const leftRaised = pose.leftWrist && pose.leftWrist.y < leftShoulderY - 0.03;
           const rightRaised = pose.rightWrist && pose.rightWrist.y < rightShoulderY - 0.03;
-          const mouseCheckout = pose.isMouseSim && pose.mousePos?.y < 0.22;
 
-          if ((leftRaised && rightRaised) || mouseCheckout) {
+          if (leftRaised && rightRaised) {
             st.checkoutHoldMs = Math.min(CHECKOUT_HOLD_MS, st.checkoutHoldMs + dtMs);
           } else {
             st.checkoutHoldMs = Math.max(0, st.checkoutHoldMs - dtMs * 2);
@@ -417,8 +411,7 @@ export function MarketStallStage({
                 playTone('collect');
                 setBasketAnimKey((k) => k + 1);
 
-                const recordedHand = pose.isMouseSim ? (f.x < 0.5 ? 'left' : 'right') : hand;
-                onRecordTouch(recordedHand);
+                onRecordTouch(hand);
 
                 if (difficulty === 'easy') {
                   triggerEasyCollect(stall, f.item.id);
@@ -444,11 +437,7 @@ export function MarketStallStage({
           let isOpenedNow = false;
           let isClosedNow = false;
 
-          if (pose.isMouseSim) {
-            const mx = pose.mousePos?.x ?? 0.5;
-            isOpenedNow = mx < 0.28 || mx > 0.72;
-            isClosedNow = mx >= 0.36 && mx <= 0.64;
-          } else if (pose.leftWrist && pose.rightWrist) {
+          if (pose.leftWrist && pose.rightWrist) {
             const wristDist = Math.abs(pose.leftWrist.x - pose.rightWrist.x);
             const shoulderWidth =
               pose.leftShoulder && pose.rightShoulder
@@ -461,11 +450,9 @@ export function MarketStallStage({
 
           if (st.hugState === 'need_open' && isOpenedNow) {
             st.hugState = 'opened';
-            setHugStepHint('close');
           } else if (st.hugState === 'opened' && isClosedNow) {
             st.hugState = 'need_open';
             st.hugCooldownUntil = now + 450;
-            setHugStepHint('open');
 
             st.counts[target.id] = (st.counts[target.id] || 0) + 1;
             playTone('collect');
@@ -483,9 +470,7 @@ export function MarketStallStage({
         if (stall.stallId === 'grocery') {
           const centerRef = pose.nose?.x ?? 0.5;
           // 放大微傾靈敏度，讓坐姿小幅擺動即可移動菜籃
-          const targetBasketX = pose.isMouseSim
-            ? centerRef
-            : Math.max(0.1, Math.min(0.9, 0.5 + (centerRef - 0.5) * 1.85));
+          const targetBasketX = Math.max(0.1, Math.min(0.9, 0.5 + (centerRef - 0.5) * 1.85));
           st.basketX += (targetBasketX - st.basketX) * 0.22;
 
           if (now - st.lastSpawnAt > 1550) {
@@ -527,15 +512,6 @@ export function MarketStallStage({
     };
   }, [difficulty, isMemoryMode, tasks, videoRef, poseDataRef, onRecordTouch, onAllComplete]);
 
-  const handlePointerInput = (e) => {
-    if (!mouseSim) return;
-    const target = stageAreaRef.current || e.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    onUpdateMouseSim(x, y);
-  };
-
   const formatTime = (sec) => {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
@@ -543,11 +519,7 @@ export function MarketStallStage({
   };
 
   return (
-    <div
-      className="stage-wrapper"
-      onPointerMove={handlePointerInput}
-      onPointerDown={handlePointerInput}
-    >
+    <div className="stage-wrapper">
       {/* 頂部資訊列：攤位、任務字卡、右上角進度與累計時間 */}
       <div className="market-top-bar">
         <div className="task-card-pill">
@@ -576,12 +548,9 @@ export function MarketStallStage({
       <div ref={stageAreaRef} className="canvas-stage-area">
         <canvas ref={canvasRef} width={1280} height={720} className="pose-canvas" />
 
-        {cameraStatus === 'error' && !mouseSim && (
+        {cameraStatus === 'error' && (
           <div className="camera-overlay-msg error">
             <p>📷 {cameraErrorMsg}</p>
-            <button className="btn-primary-large" onClick={onEnableMouseSim}>
-              🖱️ 立即切換「滑鼠模擬測試模式」
-            </button>
           </div>
         )}
 
@@ -634,11 +603,7 @@ export function MarketStallStage({
 
       {/* 底部動作指引 */}
       <div className="stage-footer-hint">
-        {currentStall.stallId === 'veggie' && mouseSim
-          ? `🖱️ 模擬抱菜：滑鼠先移到最左或最右「張開」→ 再移回中間「合攏」（目前請先：${
-              hugStepHint === 'open' ? '移到兩側張開' : '移回中間合攏'
-            }）`
-          : currentStall.actionGuide}
+        {currentStall.actionGuide}
       </div>
     </div>
   );

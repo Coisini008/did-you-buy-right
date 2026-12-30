@@ -4,15 +4,13 @@ import { ROTWarmupStage } from './components/ROTWarmupStage';
 import { MarketStallStage } from './components/MarketStallStage';
 import { SummaryScreen } from './components/SummaryScreen';
 import { DesignInfoModal } from './components/DesignInfoModal';
-import { MouseTutorialStage } from './components/MouseTutorialStage';
 import { usePoseTracker } from './hooks/usePoseTracker';
 import { generateMarketTasks, generateROTQuestions } from './utils/gameData';
 import { setAudioMuted, stopSpeak } from './utils/audio';
 
 export default function App() {
-  const [screen, setScreen] = useState('home'); // 'home' | 'tutorial' | 'rot' | 'market' | 'summary'
+  const [screen, setScreen] = useState('home'); // 'home' | 'rot' | 'market' | 'summary'
   const [difficulty, setDifficulty] = useState('easy');
-  const [mouseSim, setMouseSim] = useState(false);
   const [muted, setMuted] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -31,8 +29,7 @@ export default function App() {
     poseDataRef,
     cameraStatus,
     cameraErrorMsg,
-    updateMouseSimPos,
-  } = usePoseTracker({ active: isPoseActive, mouseSim });
+  } = usePoseTracker({ active: isPoseActive });
 
   const isGamePaused = paused || endConfirmOpen;
 
@@ -80,20 +77,6 @@ export default function App() {
     stopSpeak();
     setEndConfirmOpen(true);
   }, []);
-
-  const handleOpenTutorial = useCallback(() => {
-    stopSpeak();
-    setMouseSim(true);
-    setScreen('tutorial');
-  }, []);
-
-  const handleStartGameWithMouse = useCallback(
-    (chosenDiff) => {
-      setMouseSim(true);
-      startRound(chosenDiff);
-    },
-    [startRound]
-  );
 
   const handleRecordTouch = useCallback((hand) => {
     setTouchStats((prev) => ({
@@ -143,20 +126,8 @@ export default function App() {
               </button>
             </>
           )}
-          {screen !== 'tutorial' && (
-            <button className="btn-util" onClick={handleOpenTutorial} title="學習如何用滑鼠操作遊戲">
-              🎓 滑鼠教學
-            </button>
-          )}
           <button className="btn-util" onClick={toggleMute} title="切換語音與音效">
             {muted ? '🔇 靜音中' : '🔊 語音開'}
-          </button>
-          <button
-            className={`btn-util sim-toggle ${mouseSim ? 'active' : ''}`}
-            onClick={() => setMouseSim((v) => !v)}
-            title="無鏡頭或權限受限時，可用滑鼠或手指觸控模擬手部與身體移動"
-          >
-            🖱️ 模擬測試：{mouseSim ? '開' : '關'}
           </button>
         </div>
       </header>
@@ -167,14 +138,6 @@ export default function App() {
           <HomeScreen
             onSelectDifficulty={startRound}
             onOpenInfo={() => setInfoOpen(true)}
-            onOpenTutorial={handleOpenTutorial}
-          />
-        )}
-
-        {screen === 'tutorial' && (
-          <MouseTutorialStage
-            onBackHome={handleBackHome}
-            onStartGameWithMouse={handleStartGameWithMouse}
           />
         )}
 
@@ -186,9 +149,6 @@ export default function App() {
             poseDataRef={poseDataRef}
             cameraStatus={cameraStatus}
             cameraErrorMsg={cameraErrorMsg}
-            mouseSim={mouseSim}
-            onEnableMouseSim={() => setMouseSim(true)}
-            onUpdateMouseSim={updateMouseSimPos}
             paused={isGamePaused}
             onComplete={() => setScreen('market')}
           />
@@ -204,9 +164,6 @@ export default function App() {
             poseDataRef={poseDataRef}
             cameraStatus={cameraStatus}
             cameraErrorMsg={cameraErrorMsg}
-            mouseSim={mouseSim}
-            onEnableMouseSim={() => setMouseSim(true)}
-            onUpdateMouseSim={updateMouseSimPos}
             onRecordTouch={handleRecordTouch}
             paused={isGamePaused}
             onAllComplete={() => setScreen('summary')}

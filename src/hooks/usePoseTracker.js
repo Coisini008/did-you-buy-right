@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * 封裝 MediaPipe Pose 骨架偵測與「滑鼠模擬測試模式」
- * 回傳即時更新的 poseRef (避免 60fps 觸發 React re-render) 與攝影機狀態
+ * 封裝 MediaPipe Pose 骨架偵測
+ * 回傳即時更新的 poseDataRef (避免 60fps 觸發 React re-render) 與攝影機狀態
  */
-export function usePoseTracker({ active, mouseSim }) {
+export function usePoseTracker({ active }) {
   const videoRef = useRef(null);
   const poseDataRef = useRef({
     detected: false,
@@ -13,56 +13,14 @@ export function usePoseTracker({ active, mouseSim }) {
     rightWrist: null,
     leftShoulder: null,
     rightShoulder: null,
-    mousePos: { x: 0.5, y: 0.5 },
-    isMouseSim: mouseSim,
   });
 
   const [cameraStatus, setCameraStatus] = useState('idle'); // 'idle' | 'loading' | 'ready' | 'error'
   const [cameraErrorMsg, setCameraErrorMsg] = useState('');
 
   useEffect(() => {
-    poseDataRef.current.isMouseSim = mouseSim;
-  }, [mouseSim]);
-
-  // 滑鼠模擬測試模式：將滑鼠座標轉換成模擬骨架點位
-  const updateMouseSimPos = (normX, normY) => {
-    const x = Math.max(0.02, Math.min(0.98, normX));
-    const y = Math.max(0.02, Math.min(0.98, normY));
-    const shoulderY = 0.42;
-
-    // 若游標移到上方結帳區 (y < 0.22)，模擬雙手同時高舉過肩
-    const bothRaised = y < 0.22;
-
-    poseDataRef.current = {
-      detected: true,
-      isMouseSim: true,
-      mousePos: { x, y },
-      nose: { x, y: 0.32, visibility: 1 },
-      leftShoulder: { x: 0.38, y: shoulderY, visibility: 1 },
-      rightShoulder: { x: 0.62, y: shoulderY, visibility: 1 },
-      leftWrist: bothRaised
-        ? { x: 0.35, y, visibility: 1 }
-        : x < 0.5
-        ? { x, y, visibility: 1 }
-        : { x: 0.25, y: 0.72, visibility: 1 },
-      rightWrist: bothRaised
-        ? { x: 0.65, y, visibility: 1 }
-        : x >= 0.5
-        ? { x, y, visibility: 1 }
-        : { x: 0.75, y: 0.72, visibility: 1 },
-    };
-  };
-
-  useEffect(() => {
     if (!active) {
       setCameraStatus('idle');
-      return;
-    }
-
-    if (mouseSim) {
-      setCameraStatus('ready');
-      setCameraErrorMsg('');
-      poseDataRef.current.detected = true;
       return;
     }
 
@@ -78,7 +36,7 @@ export function usePoseTracker({ active, mouseSim }) {
 
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('此瀏覽器不支援攝影機存取，請開啟右上角「滑鼠模擬測試」進行體驗。');
+          throw new Error('此瀏覽器不支援攝影機存取，請改用支援鏡頭的瀏覽器（HTTPS 環境）。');
         }
 
         stream = await navigator.mediaDevices.getUserMedia({
@@ -102,7 +60,7 @@ export function usePoseTracker({ active, mouseSim }) {
         }
 
         if (!window.Pose) {
-          throw new Error('MediaPipe Pose 套件尚未載入完成，請檢查網路或開啟「滑鼠模擬測試」。');
+          throw new Error('MediaPipe Pose 套件尚未載入完成，請檢查網路連線並重新整理頁面。');
         }
 
         poseInstance = new window.Pose({
@@ -138,7 +96,6 @@ export function usePoseTracker({ active, mouseSim }) {
           poseDataRef.current = {
             ...poseDataRef.current,
             detected: true,
-            isMouseSim: false,
             nose: mirror(0),
             leftShoulder: mirror(11),
             rightShoulder: mirror(12),
@@ -169,7 +126,7 @@ export function usePoseTracker({ active, mouseSim }) {
         if (!cancelled) {
           setCameraStatus('error');
           setCameraErrorMsg(
-            err?.message || '無法開啟攝影機，請確認權限或切換右上角「滑鼠模擬測試」。'
+            err?.message || '無法開啟攝影機，請確認瀏覽器已允許攝影機權限。'
           );
         }
       }
@@ -191,13 +148,12 @@ export function usePoseTracker({ active, mouseSim }) {
         stream.getTracks().forEach((t) => t.stop());
       }
     };
-  }, [active, mouseSim]);
+  }, [active]);
 
   return {
     videoRef,
     poseDataRef,
     cameraStatus,
     cameraErrorMsg,
-    updateMouseSimPos,
   };
 }

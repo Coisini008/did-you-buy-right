@@ -10,9 +10,6 @@ export function ROTWarmupStage({
   poseDataRef,
   cameraStatus,
   cameraErrorMsg,
-  mouseSim,
-  onEnableMouseSim,
-  onUpdateMouseSim,
   paused = false,
   onComplete,
 }) {
@@ -172,23 +169,10 @@ export function ROTWarmupStage({
     };
   }, [questions, videoRef, poseDataRef]);
 
-  const handlePointerInput = (e) => {
-    if (!mouseSim) return;
-    const target = stageAreaRef.current || e.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    onUpdateMouseSim(x, y);
-  };
-
   const currentQ = questions[qIndex];
 
   return (
-    <div
-      className="stage-wrapper"
-      onPointerMove={handlePointerInput}
-      onPointerDown={handlePointerInput}
-    >
+    <div className="stage-wrapper">
       {/* 頂部題目提示列 */}
       <div className="stage-header-bar">
         <div className="stage-badge">☀️ 階段一：現時導向熱身（第 {Math.min(qIndex + 1, questions.length)} / {questions.length} 題）</div>
@@ -201,19 +185,16 @@ export function ROTWarmupStage({
       <div ref={stageAreaRef} className="canvas-stage-area">
         <canvas ref={canvasRef} width={1280} height={720} className="pose-canvas" />
 
-        {cameraStatus === 'loading' && !mouseSim && (
+        {cameraStatus === 'loading' && (
           <div className="camera-overlay-msg">
             <div className="spinner" />
             <p>正在啟動攝影機與姿勢偵測，請稍候⋯⋯</p>
           </div>
         )}
 
-        {cameraStatus === 'error' && !mouseSim && (
+        {cameraStatus === 'error' && (
           <div className="camera-overlay-msg error">
             <p>📷 {cameraErrorMsg}</p>
-            <button className="btn-primary-large" onClick={onEnableMouseSim}>
-              🖱️ 立即切換「滑鼠模擬測試模式」
-            </button>
           </div>
         )}
 
@@ -270,9 +251,7 @@ export function ROTWarmupStage({
       </div>
 
       <div className="stage-footer-hint">
-        {mouseSim
-          ? '🖱️ 模擬模式：將滑鼠游標移至左側或右側選項框停留 1.5 秒即可作答'
-          : '💡 請舉起左手觸碰左框，或舉起右手觸碰右框，停留 1.5 秒即可確定'}
+        💡 請舉起左手觸碰左框，或舉起右手觸碰右框，停留 1.5 秒即可確定
       </div>
     </div>
   );

@@ -4,22 +4,7 @@
 export function drawCameraAndPose(ctx, width, height, videoEl, poseData) {
   ctx.clearRect(0, 0, width, height);
 
-  if (poseData?.isMouseSim) {
-    // 模擬模式：溫暖米白菜市場漸層背景
-    const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, '#FFF8EB');
-    grad.addColorStop(1, '#FDECD2');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-
-    // 淡色網格輔助線
-    ctx.strokeStyle = 'rgba(232, 111, 44, 0.08)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(width / 2, 0);
-    ctx.lineTo(width / 2, height);
-    ctx.stroke();
-  } else if (videoEl && videoEl.readyState >= 2) {
+  if (videoEl && videoEl.readyState >= 2) {
     // 水平翻轉（鏡像模式）並以等比例填滿 (cover) 繪製攝影機畫面，支援直向手機與橫向桌機
     const vw = videoEl.videoWidth || 1280;
     const vh = videoEl.videoHeight || 720;

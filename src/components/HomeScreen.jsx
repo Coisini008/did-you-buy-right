@@ -1,15 +1,12 @@
 import React from 'react';
 import { DIFFICULTY_CONFIG } from '../utils/gameData';
 
-export function HomeScreen({ onSelectDifficulty, onOpenInfo, onOpenTutorial }) {
+export function HomeScreen({ onSelectDifficulty, onOpenInfo }) {
   const levels = [DIFFICULTY_CONFIG.easy, DIFFICULTY_CONFIG.medium, DIFFICULTY_CONFIG.hard];
 
   return (
     <div className="home-screen">
       <div className="home-top-actions">
-        <button className="btn-info btn-tutorial-entry" onClick={onOpenTutorial}>
-          🖱️ 滑鼠教學與練習模式
-        </button>
         <button className="btn-info" onClick={onOpenInfo}>
           📖 設計理念與安全說明
         </button>
@@ -45,7 +42,7 @@ export function HomeScreen({ onSelectDifficulty, onOpenInfo, onOpenTutorial }) {
       </div>
 
       <footer className="home-footer">
-        💡 小提醒：若電腦沒有攝影機，可點擊右上角「滑鼠模擬測試」體驗完整關卡。
+        💡 小提醒：請坐在椅子上並允許瀏覽器開啟攝影機，即可透過雙手與身體動作遊玩。
       </footer>
     </div>
   );
